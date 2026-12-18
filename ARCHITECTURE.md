@@ -54,3 +54,5 @@ blender -b -t 4 --python-exit-code 1 -P render/main.py -- --frames 0,48 --profil
 edit/shots.json 的 anchors 每项为镜头内采样间隔占比及相对接触的物理秒。首镜含释放帧。默认前四镜 6、6、12、24 秒。最后一分钟前按剩余时间对数插值，之后线性分配至 −10 和 0。缩短镜头时若节点挤到同帧，保留切镜边界，不伪造时间。默认第 767、863、1151 帧分别为 −60、−10、0 秒。18 秒气雾窗口独立于慢放。旧缓存需重新导出。
 
 edit.cues.cues(rows,fps) 生成 index.meta[i].cue。null 表示无图注。chapter 含 text、source（章节起始帧），碰撞前附 km、km_s 快照。countdown 含 text、source、slow，用 ceil(−t_s) 生成分秒，接触帧隐藏。不得用 remaining_ref_s 或片长反推。慢放标识按实际 rate<1 判断，自定义时长下 slow 只表示末十秒强调区。T13 在编码阶段按原帧号合成，T25/T26 复用。变更配置后重新生成，禁止硬编码帧号。
+
+T10B 起 PNG 旁车增加 scale_mode 和 display_scale，计入缓存摘要。仅示意镜头允许渲染层等比放大双球，物理层和倒计时保持原值。详见 VISUAL.md。
