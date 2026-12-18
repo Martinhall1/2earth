@@ -8,3 +8,5 @@
     python3 tools/timeline.py | diff -u docs/timeline.csv -
 
 第一条用数值积分、能量和速度导数核对解析解。第二条复核 [九个距离节点](docs/timeline.csv)，无差异即通过。CSV 的空白代表超出采用范围。
+
+地表纹理来源、许可及离线校验见 [素材说明](assets/earth/README.md)。

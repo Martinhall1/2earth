@@ -13,7 +13,8 @@
 |T09|通过|edit/export.py；build/frames.jsonl；build/index.json|专项 2/2；公共回归 25/25；帧审计 1152 帧通过|—|
 |T10|通过|render/main.py；render/scene.py；build/preview/contact_sheet.jpg|专项 3/3；公共回归 30/30；14 帧已查看|基础投影通过。原构图仅作对照，用户选 B，动态构图另审|
 |T10B|通过|render/camera.py；render/geometry.py；reviews/T10B/|专项 9/9；公共回归 36/36；1152 帧审计通过；17 秒小样已解码|已审灰模，准入 T11。越肩构图、862→863 跳切和末段节奏待 T12 后复评，未验收 24 fps|
-|T11|待审|render/surface.py；assets/continents.json；reviews/T11/|专项 2/2；公共回归 38/38；12 帧已查看；1152 帧审计通过|简化海岸、强高光及接触纹理模糊待人工审查；862→863 切镜待复评|
+|T11|通过|render/surface.py；assets/continents.json；reviews/T11/|专项 2/2；公共回归 38/38；12 帧已查看；1152 帧审计通过|仅技术基线通过；美术退回 T11B，862→863 切镜待复评|
+|T11B|待办|assets/earth/ 已备|—|等待 8K 地表重制与视觉复审|
 |T12|待办|—|—|—|
 |T13|待办|—|—|—|
 |T14|待办|—|—|—|

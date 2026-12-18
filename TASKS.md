@@ -6,7 +6,7 @@
 
 > 阅读 AGENTS.md，执行 v2.1 的 T01。只读当前卡指定的资料和必要依赖，先做范围快照，再按卡实现、验收、更新自己的进度行并复查范围。交付实测证据后停止。不要擅自进入下一卡。
 
-替换编号即可复用。查看 [进度](PROGRESS.md)、[接口](ARCHITECTURE.md)、[画面规范](VISUAL.md)、[研究](docs/physics.md)。执行 python3 -B tools/guard.py check 核对索引与进度。T10B、T14、T21、T25 是阶段评审点。评审以实际查看、记录结论为准。默认 90 秒可调整，帧数验收随配置换算。
+替换编号即可复用。查看 [进度](PROGRESS.md)、[接口](ARCHITECTURE.md)、[画面规范](VISUAL.md)、[研究](docs/physics.md)。执行 python3 -B tools/guard.py check 核对索引与进度。T10B、T11B、T14、T21、T25 是阶段评审点。评审以实际查看、记录结论为准。默认 90 秒可调整，帧数验收随配置换算。
 
 |阶段|任务|依赖|
 |---|---|---|
@@ -22,7 +22,8 @@
 |A|[T10 灰模与相机](tasks/T10.md)|T09|
 |A|[T10B 多机位灰模试拍](tasks/T10B.md)|T10|
 |A|[T11 表面与大陆](tasks/T11.md)|T10B|
-|A|[T12 大气和光照](tasks/T12.md)|T11|
+|A|[T11B 8K 地表重制](tasks/T11B.md)|T11|
+|A|[T12 大气和光照](tasks/T12.md)|T11B|
 |A|[T13 接近短片](tasks/T13.md)|T12|
 |A|[T14 接近样片评审](tasks/T14.md)|T13|
 |B|[T15 碰撞关键状态](tasks/T15.md)|T14|

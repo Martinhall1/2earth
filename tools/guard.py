@@ -13,7 +13,8 @@ def require(ok, message):
 
 def plan():
     codes = [f'T{i:02}' for i in range(1, 28)] + ['N01']
-    codes.insert(10, "T10B")
+    for parent in ("T10", "T11"):
+        codes.insert(codes.index(parent)+1, parent+"B")
     index = re.findall(r'\|\[([TN]\d\dB?) .*?\]\(tasks/(.*?)\.md\)\|(.*?)\|',
                        Path('TASKS.md').read_text())
     rows = [r.split('|') for r in Path('PROGRESS.md').read_text().splitlines()
@@ -35,7 +36,7 @@ def plan():
             require(dep == '无' or cards[dep][1] == '通过', code+' 前置未通过')
         if row[2] == '通过':
             require(all(s.strip() not in ('','—') for s in row[3:5]), code+' 缺少证据')
-            if code in ('T10B','T14','T21','T25'):
+            if code in ('T10B','T11B','T14','T21','T25'):
                 require(row[5].strip() not in ('','—'), code+' 缺少评审结论')
         cards[code] = dep, row[2], files
     return cards
