@@ -15,3 +15,7 @@
     python3 -B tools/guard.py begin T01 "$audit/state.json"
     # 完成实现、测试和进度记录后
     python3 -B tools/guard.py end T01 "$audit/state.json"
+
+## GitHub 交付
+
+用户已授权本项目默认自动提交并推送。每次完成有改动的任务或指定批次后，检查差异并仅提交本次相关文件，推送至 origin 的 work 分支，核对远端提交并在回复中给出链接。用户另有要求时以当次指示为准。不推送无关改动、密钥或 build/ 缓存，不强推，不自动合并 main。推送失败时明确报告未同步的提交和原因。
