@@ -11,7 +11,8 @@
 |T07|通过|edit/schema.py；tests/test_t07.py|专项 2/2；公共回归 21/21；数值检查通过|—|
 |T08|通过|edit/clock.py；edit/shots.json；tests/test_t08.py|专项 2/2；公共回归 23/23；数值检查通过|仅实现 A 阶段|
 |T09|通过|edit/export.py；build/frames.jsonl；build/index.json|专项 2/2；公共回归 25/25；帧审计 1152 帧通过|—|
-|T10|待审|render/main.py；render/scene.py；build/preview/contact_sheet.jpg|专项 3/3；公共回归 30/30；14 帧已查看|首帧极小；灰模未实现 skew，精确接触待 T11；等待人工视觉审核|
+|T10|通过|render/main.py；render/scene.py；build/preview/contact_sheet.jpg|专项 3/3；公共回归 30/30；14 帧已查看|基础投影通过。原构图仅作对照，用户选 B，动态构图另审|
+|T10B|待办|—|—|—|
 |T11|待办|—|—|—|
 |T12|待办|—|—|—|
 |T13|待办|—|—|—|
