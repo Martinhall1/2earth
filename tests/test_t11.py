@@ -60,7 +60,7 @@ for body in rows[-1]['bodies']:
  for face in m.polygons:
   u=[m.uv_layers.active.data[k].uv.x for k in face.loop_indices]
   assert max(u)-min(u)<=.50001
-mat=material(); img=bpy.data.images['Geography']; px=list(img.pixels[4*(180*720+360):4*(180*720+360)+4]); assert sum(px[:3])>.01,px
+mat=material(); img=mat.node_tree.nodes['Daymap'].image; from tools.check_earth import sample; ocean=sample(img,-140,0); land=sample(img,15,24); assert img.size[:]==(8192,4096) and ocean[2]>ocean[0] and land[0]>land[2]; assert mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].is_linked
 scene=build(rows[-1],index['meta'][-1],load(),'preview');bpy.context.view_layer.update()
 a=bpy.data.objects['A'];b=bpy.data.objects['B']
 ax=max(world_to_camera_view(scene,scene.camera,a.matrix_world @ v.co).x for v in a.data.vertices)

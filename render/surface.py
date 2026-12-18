@@ -71,51 +71,52 @@ def mesh(body):
     return result
 
 
+def _image(name, color_space):
+    path=(ROOT/'assets'/'earth'/f'{name}.jpg').resolve()
+    if not path.is_file(): raise ValueError(f'missing texture: {path}')
+    try:
+        image=bpy.data.images.load(str(path),check_existing=True)
+        image.colorspace_settings.name=color_space
+        dimensions=tuple(image.size)  # Accessing size forces Blender's lazy decoder.
+        if not image.has_data or dimensions==(0,0):
+            raise ValueError(f'{name}: cannot decode {path}')
+        if dimensions!=(8192,4096):
+            raise ValueError(f'{name}: expected a decodable 8192x4096 image')
+    except (RuntimeError, OSError) as exc:
+        raise ValueError(f'{name}: cannot decode {path}: {exc}') from exc
+    print(f'EARTH_MAP {name} {image.size[0]}x{image.size[1]} {color_space}',flush=True)
+    return image
+
+
 def material():
     existing=bpy.data.materials.get('EarthSurface')
     if existing: return existing
-    raw_polygons=json.loads((ROOT/'assets/continents.json').read_text(encoding='utf-8'))['polygons']
-    polygons=[p for raw in raw_polygons for p in expand_dateline(raw)]
-    width,height=720,360
-    mask=bytearray(width*height)
-    for y in range(height):
-        lat=(y+0.5)*180/height-90
-        for x in range(width):
-            lon=(x+0.5)*360/width-180
-            phi=math.radians(lat); theta=math.radians(lon)
-            a=math.cos(phi)*math.cos(theta); b=math.cos(phi)*math.sin(theta); c=math.sin(phi)
-            wobble=0.6*math.sin(57*a+19*b)*math.sin(39*c+11*b)+0.3*math.sin(113*b+27*c)
-            if land_at(lon+wobble,lat+0.65*wobble,polygons): mask[y*width+x]=1
-    pixels=[]
-    for y in range(height):
-        lat=(y+0.5)*180/height-90
-        for x in range(width):
-            lon=(x+0.5)*360/width-180
-            land=mask[y*width+x]
-            nearby=sum(mask[max(0,min(height-1,y+dy))*width+(x+dx)%width] for dy in (-3,0,3) for dx in (-3,0,3))/9
-            phi=math.radians(lat); theta=math.radians(lon)
-            xx=math.cos(phi)*math.cos(theta); yy=math.cos(phi)*math.sin(theta); zz=math.sin(phi)
-            variation=(math.sin(13*xx+7*yy)*math.sin(11*zz-4*xx)+math.sin(35*yy+9*zz)*math.sin(19*xx)+0.25*math.sin(75*xx+30*yy)*math.sin(53*zz+12*yy))/2.25
-            if land:
-                def region(cx,cy,sx,sy):
-                    return math.exp(-((lon-cx)/sx)**2-((lat-cy)/sy)**2)
-                desert=min(1,1.45*max(region(13,23,35,15),region(47,24,17,13),region(135,-25,23,12),region(105,43,24,9)))
-                ice=max(max(0,min(1,(abs(lat)-55+2*variation)/14)),region(-42,72,20,14))
-                forest=(0.13,0.23,0.13); sand=(0.38,0.30,0.18); snow=(0.58,0.60,0.59)
-                base=tuple((forest[k]*(1-desert)+sand[k]*desert)*(1-ice)+snow[k]*ice for k in range(3))
-                color=tuple(max(0,min(1,v*(1+0.18*variation))) for v in base)
-            else:
-                shore=min(1,nearby*1.5)
-                color=(0.009+0.008*shore,0.035+0.08*shore,0.10+0.09*shore)
-                color=tuple(max(0,v*(1+0.10*variation)) for v in color)
-            pixels.extend((*color,float(land)))
-    image=bpy.data.images.new('Geography',width=width,height=height,alpha=True,float_buffer=False)
-    image.colorspace_settings.name='Non-Color'; image.pixels.foreach_set(pixels); image.update()
+    images={'Daymap':_image('daymap','sRGB'), 'Specular':_image('specular','Non-Color'), 'Normal':_image('normal','Non-Color')}
     mat=bpy.data.materials.new('EarthSurface');mat.use_nodes=True
     nodes=mat.node_tree.nodes; links=mat.node_tree.links
-    shader=nodes.get('Principled BSDF'); shader.inputs['Metallic'].default_value=0
-    tex=nodes.new('ShaderNodeTexImage');tex.image=image;tex.extension='REPEAT';tex.interpolation='Linear'
-    links.new(tex.outputs['Color'],shader.inputs['Base Color'])
-    rough=nodes.new('ShaderNodeMath');rough.operation='MULTIPLY_ADD';rough.inputs[1].default_value=0.45;rough.inputs[2].default_value=0.28
-    links.new(tex.outputs['Alpha'],rough.inputs[0]);links.new(rough.outputs[0],shader.inputs['Roughness'])
+    shader=nodes.get('Principled BSDF');shader.inputs['Metallic'].default_value=0
+    shader.inputs['IOR'].default_value=1.33
+    uv=nodes.new('ShaderNodeUVMap');uv.name='Geography UV';uv.uv_map='Geography'
+    sep=nodes.new('ShaderNodeSeparateXYZ');links.new(uv.outputs['UV'],sep.inputs['Vector'])
+    frac=nodes.new('ShaderNodeMath');frac.operation='FRACT';links.new(sep.outputs['X'],frac.inputs[0])
+    vec=nodes.new('ShaderNodeCombineXYZ');links.new(frac.outputs[0],vec.inputs['X']);links.new(sep.outputs['Y'],vec.inputs['Y'])
+    tex={}
+    for name,image in images.items():
+        node=nodes.new('ShaderNodeTexImage');node.name=name;node.label=name;node.image=image;node.extension='EXTEND';node.interpolation='Linear'
+        links.new(vec.outputs['Vector'],node.inputs['Vector']);tex[name]=node
+    links.new(tex['Daymap'].outputs['Color'],shader.inputs['Base Color'])
+    split=nodes.new('ShaderNodeSeparateColor');split.name='Mask Red';links.new(tex['Specular'].outputs['Color'],split.inputs['Color'])
+    mask=nodes.new('ShaderNodeMapRange');mask.name='Water Mask';mask.interpolation_type='SMOOTHSTEP';mask.clamp=True
+    mask.inputs['From Min'].default_value=.2;mask.inputs['From Max'].default_value=.8
+    links.new(split.outputs['Red'],mask.inputs['Value'])
+    rough=nodes.new('ShaderNodeMath');rough.name='Land Ocean Roughness';rough.operation='MULTIPLY_ADD';rough.inputs[1].default_value=-.41;rough.inputs[2].default_value=.75
+    links.new(mask.outputs['Result'],rough.inputs[0]);links.new(rough.outputs[0],shader.inputs['Roughness'])
+    spec=nodes.new('ShaderNodeMath');spec.name='Land Ocean Specular';spec.operation='MULTIPLY_ADD';spec.inputs[1].default_value=-.12;spec.inputs[2].default_value=.30
+    links.new(mask.outputs['Result'],spec.inputs[0]);links.new(spec.outputs[0],shader.inputs['Specular IOR Level'])
+    land=nodes.new('ShaderNodeMath');land.name='Land Weight';land.operation='SUBTRACT';land.inputs[0].default_value=1
+    links.new(mask.outputs['Result'],land.inputs[1])
+    strength=nodes.new('ShaderNodeMath');strength.name='Normal Strength';strength.operation='MULTIPLY';strength.inputs[1].default_value=.20
+    links.new(land.outputs[0],strength.inputs[0])
+    normal=nodes.new('ShaderNodeNormalMap');normal.name='Terrain Normal';normal.space='TANGENT';normal.uv_map='Geography'
+    links.new(tex['Normal'].outputs['Color'],normal.inputs['Color']);links.new(strength.outputs[0],normal.inputs['Strength']);links.new(normal.outputs['Normal'],shader.inputs['Normal'])
     return mat

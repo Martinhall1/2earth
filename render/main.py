@@ -30,7 +30,7 @@ def main():
     from render import scene
     folder=root/args.profile/'png'; folder.mkdir(parents=True,exist_ok=True)
     recipe=hashlib.sha256()
-    for path in sorted((ROOT/'config/film.json',ROOT/'config/load.py',ROOT/'render/main.py',ROOT/'render/scene.py',ROOT/'render/camera.py',ROOT/'render/geometry.py',ROOT/'render/surface.py',ROOT/'assets/continents.json',ROOT/'config/camera.json')):
+    for path in sorted((ROOT/'config/film.json',ROOT/'config/load.py',ROOT/'render/main.py',ROOT/'render/scene.py',ROOT/'render/camera.py',ROOT/'render/geometry.py',ROOT/'render/surface.py',ROOT/'assets/continents.json',ROOT/'assets/earth/daymap.jpg',ROOT/'assets/earth/specular.jpg',ROOT/'assets/earth/normal.jpg',ROOT/'config/camera.json')):
         recipe.update(str(path.relative_to(ROOT)).encode()+b'\0'+path.read_bytes()+b'\0')
     recipe.update(json.dumps({'backend':'CYCLES_CPU','samples':scene.SAMPLES,'denoise':False,'particles':False,'camera':args.camera,'profile':args.profile},sort_keys=True,separators=(',',':')).encode())
     for i in ids:
