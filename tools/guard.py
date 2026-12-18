@@ -25,6 +25,7 @@ def plan():
         require(index[i] == (code, code, dep), code + ' 索引依赖错误')
         card = Path('tasks', code + '.md').read_text()
         require(f'前置：{dep}\n' in card and card.startswith('# '+code+' '), code+' 卡片错误')
+        require(all(s in card for s in ("## 接口与执行顺序", "## 必测情形", "## 验收")), code+" 卡片缺少实施或测试说明")
         files = next((s[3:].split() for s in card.splitlines() if s.startswith('允许：')), [])
         require(len(files) >= 2 and f'tests/test_{code.lower()}.py' in files, code+' 范围缺失')
         row = rows[i]

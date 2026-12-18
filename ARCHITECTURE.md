@@ -11,7 +11,7 @@ sim.shape.at(elapsed_s) 在轨道结果增加世界轴半径及非对称项。10
 ## C 时间与交换格式
 edit.export 只调用 sim，不引用 bpy。python3 -m edit.export --stage A/B/C（选其一）生成 build/frames.jsonl 及 build/index.json。每行一个对象，字段见 [初始帧](docs/frame.json)。version=2，禁止 NaN。frame 从 0 开始，shot 为 S1–S7，phase 为 approach、impact、rebound、remnant，basis 为 analytic、approx、illustration（三者取最保守）。bodies 含一或两体，xyz_m 和 axes_m 为三元数组，skew 为上文 s。effects 的 glow、vapor、ejecta 均为 0–1 示意权重，不代表温度或质量。角度 spin_rad 连续。
 
-帧数 Nᵢ=round(fps×shot_seconds[i])，每段至少两帧。首段取含首尾 N₁ 个样本，后段取 Nᵢ+1 个样本丢弃首个，边界归前段。t_s 为自示意岩石接触起的物理秒数。t_s≤0 存放轨道字段，remaining_ref_s=elapsed(2R)−elapsed_s。t_s>0 三个字段 d_m、v_rel_m_s、remaining_ref_s 均为 null。默认第 1151 帧唯一接触，第 1152 帧严格为正。后续阶段保留全部历史帧。改时长后重算索引。
+帧数 Nᵢ=round(fps×shot_seconds[i])，每段帧数下限见 §F。首段取含首尾 N₁ 个样本，后段取 Nᵢ+1 个样本丢弃首个，边界归前段。t_s 为自示意岩石接触起的物理秒数。t_s≤0 存放轨道字段，remaining_ref_s=elapsed(2R)−elapsed_s。t_s>0 三个字段 d_m、v_rel_m_s、remaining_ref_s 均为 null。默认第 1151 帧唯一接触，第 1152 帧严格为正。后续阶段保留全部历史帧。改时长后重算索引。
 
 ## D 碰撞示意关键点
 sim.impact.sample(t_s,contact_state) 自接触状态连续采样。下表为动画控制值，非论文测量。位置为每侧中心到原点的距离，a₀ 为接触时的近端距离。相邻节点对距离用单调三次插值，转折处导数置零，起始斜率 −v/2。其余量平滑插值。震荡幅度衰减。前两体保持镜像，避免相穿后交换身份。
@@ -30,3 +30,21 @@ sim.impact.sample(t_s,contact_state) 自接触状态连续采样。下表为动�
 
 ## E 渲染与交付
 blender -b -t 4 --python-exit-code 1 -P render/main.py -- --frames 0,48 --profile preview。支持 --all 或 --frames 二选一。输出 build/{profile}/png/000000.png 等。render 只读取行数据及可选同帧粒子缓存，不推进轨道。sim.debris 输出 build/debris/{frame:06d}.json，元素含 id、xyz_m、velocity_m_s、bound。未启用时允许缺省，启用后缺帧报错。FFmpeg 输入帧率来自配置。图像、字幕、旁白稿独立，禁止假定已有录音。
+
+## F 跨卡交接
+
+- 配置从 [默认样例](docs/film.example.json) 复制。所有分段边界用累计帧数，区间左闭右开。S4 至少 13 帧，S5/S6 至少 3 帧，其余至少 2 帧。帧版本仍为 2。
+- S1–S4 对应 approach，basis=approx。S5 对应 impact，S6 对应 rebound，S7 对应 remnant，后三段 basis=illustration。A/B 顺序保持到 S6 结束，S7 仅 C。零秒属于 S4。S5 起不显示球心距离。残体旋转参数属于示意。
+- build/index.json 为对象，键 version=2、stage、fps、frames_sha256、shots、meta。shots 如 {"S1":[0,192]}，只列已导出段。meta 是按帧号排列的数组，每项如 {"frame":0,"rate":123.0,"blur":true}，此处数值仅举例。rate 为物理秒/视频秒。frames_sha256 对 frames.jsonl 原始字节计算。导出 JSONL 要求按键排序、无空行、每行含 LF，禁止时间戳。A→B→C 追加时，历史行逐字节不变。
+- 每个 PNG 同目录写同名 .json。字段 frame、profile、width、height、row_sha256、png_sha256、recipe_sha256。行摘要包含 LF。recipe 对配置、实际渲染源文件与素材的相对路径和内容、后端、采样、粒子开关及当前帧粒子内容做 SHA256，按路径排序。编码时逐帧重算并验证。若源代码改变导致缓存失效，先用代表帧确认，再按需重渲；不能改写旧摘要冒充命中。
+- T09、T16、T22 用下列命令验证。副本在导出下一阶段前保存。前缀检查适用于相同配置。改帧率时用 --config 指定新配置并重建全部阶段。
+
+    python3 -B tools/audit_frames.py A
+    cp build/frames.jsonl build/A.jsonl
+    python3 -m edit.export --stage B
+    python3 -B tools/audit_frames.py B --prefix build/A.jsonl
+    cp build/frames.jsonl build/B.jsonl
+    python3 -m edit.export --stage C
+    python3 -B tools/audit_frames.py C --prefix build/B.jsonl
+
+失败定位：帧数与边界回查 clock；字段错误回查 schema 与组装；历史变化先比较配置与序列化，再查物理采样；图像缺帧回查 Blender 日志。禁止在下游补假帧或移动接触点。脚本验证接口和关键不变量，不能证明画面或材料模型正确。
