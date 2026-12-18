@@ -1,0 +1,32 @@
+# 接口 v2｜实施规格
+
+## A 环境与路径
+Python 3 标准库计算，Blender 4.3 后台运行渲染脚本，FFmpeg 7 编码。所有命令在仓库根运行。默认 config/film.json 取 fps=24、preview=[960,540]、final=[1920,1080]、seed=42、shot_seconds=[8,12,14,14,14,14,14]。时长可调。所有阶段读取同一配置。默认帧数仅作回归夹具。源文件 UTF-8。将参数、代码版本或文件摘要、质量档和帧数据计入缓存键。build/ 下不同档位分目录。以下模块及命令均待对应卡实现。
+
+## B 轨道与表面
+tools/timeline.py 统一提供 R、M、MU、D0、elapsed(d)、speed(d)。SI 制，右手系，质心原点。sim.orbit.sample(elapsed_s) 返回 d_m、v_rel_m_s、两体 bodies。A/B 中心分别 −d/2、+d/2 在 X 轴上，均绕 +Z，初相 0、π/2，周期 86400 s。速度 v 为相对速率，单体各 v/2。保留连续弧度，忽略未知扭矩，不能声称发生锁定。
+
+sim.shape.at(elapsed_s) 在轨道结果增加世界轴半径及非对称项。10R 外 q=0.608(R/d)³，内侧用 dq/dt=(0.608(R/d)³−q)/806 示意延迟。a=R(1+q)，b=c=R/√(1+q)。可复现的非对称示意用 u 为未拉伸单位球面朝向对方的方向余弦，先沿局部朝向将轴坐标变成 a[u+s(5u³−3u)/2]，横向沿用 b、c。s=q(R/d)×clamp((10R−d)/(5R),0,1)。因该三阶项使截面体积积分的一阶修正为零，仍须核验体积；此处仅作轮廓示意，严禁作为质心动力学输入。轴尖距离为 a(1+s) 与 a(1−s)。材质随自转，形变方向固定。sim.contact.solve() 返回首次近端间隙为零的 elapsed_s。绝不外推至 d<2R。
+
+## C 时间与交换格式
+edit.export 只调用 sim，不引用 bpy。python3 -m edit.export --stage A/B/C（选其一）生成 build/frames.jsonl 及 build/index.json。每行一个对象，字段见 [初始帧](docs/frame.json)。version=2，禁止 NaN。frame 从 0 开始，shot 为 S1–S7，phase 为 approach、impact、rebound、remnant，basis 为 analytic、approx、illustration（三者取最保守）。bodies 含一或两体，xyz_m 和 axes_m 为三元数组，skew 为上文 s。effects 的 glow、vapor、ejecta 均为 0–1 示意权重，不代表温度或质量。角度 spin_rad 连续。
+
+帧数 Nᵢ=round(fps×shot_seconds[i])，每段至少两帧。首段取含首尾 N₁ 个样本，后段取 Nᵢ+1 个样本丢弃首个，边界归前段。t_s 为自示意岩石接触起的物理秒数。t_s≤0 存放轨道字段，remaining_ref_s=elapsed(2R)−elapsed_s。t_s>0 三个字段 d_m、v_rel_m_s、remaining_ref_s 均为 null。默认第 1151 帧唯一接触，第 1152 帧严格为正。后续阶段保留全部历史帧。改时长后重算索引。
+
+## D 碰撞示意关键点
+sim.impact.sample(t_s,contact_state) 自接触状态连续采样。下表为动画控制值，非论文测量。位置为每侧中心到原点的距离，a₀ 为接触时的近端距离。相邻节点对距离用单调三次插值，转折处导数置零，起始斜率 −v/2。其余量平滑插值。震荡幅度衰减。前两体保持镜像，避免相穿后交换身份。
+
+|t_s|中心距原点|画面|glow / vapor / ejecta|
+|---:|---|---|---|
+|0|a₀|复用接触网格|0 / 0.15 / 0|
+|60|a₀−300 km|局部热斑和侧向喷流|0.6 / 0.4 / 0.2|
+|600|0.45R|压缩、横向膨胀|1 / 0.9 / 1|
+|1200|0.20R|主轮廓连成一体|0.85 / 1 / 0.8|
+|3600|0.35R|第一次回弹|0.75 / 0.8 / 0.6|
+|14400|0|融合完成|0.65 / 0.5 / 0.35|
+|172800|0|熔融主体与回落尾迹|0.40 / 0.25 / 0.08|
+
+两体轴长从接触值平滑过渡到末端均为 2^(1/3)R，skew 衰减至零。用隐式并集和逐步增强的平滑连接，按合并网格体积修正整体尺度至约两球体积，避免突然缩水。接触后淡出原地表，碰撞侧先露出熔融地幔。地壳只画可见表面，金属核作为内部质量，不直接发光。无逐层应力解。喷射为无质量示踪，保留总记账 2M。t_s=14400 仍为两个重合逻辑体，之后为 C，沿用 A 的相位；在 0–14400 s 内将角速度从 24 h 周期线性过渡至约 38 h 周期并积分。此为等密度合并分支，无冷却完成或卫星形成预言。
+
+## E 渲染与交付
+blender -b -t 4 --python-exit-code 1 -P render/main.py -- --frames 0,48 --profile preview。支持 --all 或 --frames 二选一。输出 build/{profile}/png/000000.png 等。render 只读取行数据及可选同帧粒子缓存，不推进轨道。sim.debris 输出 build/debris/{frame:06d}.json，元素含 id、xyz_m、velocity_m_s、bound。未启用时允许缺省，启用后缺帧报错。FFmpeg 输入帧率来自配置。图像、字幕、旁白稿独立，禁止假定已有录音。
