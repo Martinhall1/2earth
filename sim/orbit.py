@@ -1,7 +1,7 @@
 """Analytic equal-mass, radial two-body approach in SI units."""
 import math
 
-from tools.timeline import D0, R, elapsed, speed
+from tools.timeline import D0, M, R, elapsed, speed
 
 
 def sample(elapsed_s: float) -> dict:
@@ -30,7 +30,7 @@ def sample(elapsed_s: float) -> dict:
         'd_m': distance,
         'v_rel_m_s': speed(distance),
         'bodies': [
-            {'id': 'A', 'xyz_m': [-distance / 2, 0, 0]},
-            {'id': 'B', 'xyz_m': [distance / 2, 0, 0]},
+            {'id': 'A', 'xyz_m': [-distance / 2, 0, 0], 'mass_kg': M, 'spin_rad': 2 * math.pi * elapsed_s / 86400},
+            {'id': 'B', 'xyz_m': [distance / 2, 0, 0], 'mass_kg': M, 'spin_rad': math.pi / 2 + 2 * math.pi * elapsed_s / 86400},
         ],
     }

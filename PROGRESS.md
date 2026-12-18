@@ -5,12 +5,12 @@
 |T01|通过|tools/preflight.py；build/t01_test.png|专项 5/5；公共回归通过；后台渲染成功|Cycles 禁用降噪；Eevee 后台卡住|
 |T02|通过|config/film.json；config/load.py|专项 3/3；公共回归 8/8；数值检查通过|—|
 |T03|通过|sim/orbit.py；tests/test_t03.py|专项 4/4；公共回归 12/12；数值检查通过|—|
-|T04|待办|—|—|—|
-|T05|待办|—|—|—|
-|T06|待办|—|—|—|
-|T07|待办|—|—|—|
-|T08|待办|—|—|—|
-|T09|待办|—|—|—|
+|T04|通过|sim/orbit.py；tests/test_t04.py|专项 2/2；公共回归 14/14；数值检查通过|—|
+|T05|通过|sim/shape.py；config/shape.json；tests/test_t05.py|专项 3/3；公共回归 17/17；数值检查通过|10R 边界舍入已处理|
+|T06|通过|sim/contact.py；tests/test_t06.py|专项 2/2；公共回归 19/19；数值检查通过|τ=403/806/1612 s 均已验证|
+|T07|通过|edit/schema.py；tests/test_t07.py|专项 2/2；公共回归 21/21；数值检查通过|—|
+|T08|通过|edit/clock.py；edit/shots.json；tests/test_t08.py|专项 2/2；公共回归 23/23；数值检查通过|仅实现 A 阶段|
+|T09|通过|edit/export.py；build/frames.jsonl；build/index.json|专项 2/2；公共回归 25/25；帧审计 1152 帧通过|—|
 |T10|待办|—|—|—|
 |T11|待办|—|—|—|
 |T12|待办|—|—|—|
