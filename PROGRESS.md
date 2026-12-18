@@ -12,7 +12,7 @@
 |T08|通过|edit/clock.py；edit/shots.json；tests/test_t08.py|专项 2/2；公共回归 23/23；数值检查通过|仅实现 A 阶段|
 |T09|通过|edit/export.py；build/frames.jsonl；build/index.json|专项 2/2；公共回归 25/25；帧审计 1152 帧通过|—|
 |T10|通过|render/main.py；render/scene.py；build/preview/contact_sheet.jpg|专项 3/3；公共回归 30/30；14 帧已查看|基础投影通过。原构图仅作对照，用户选 B，动态构图另审|
-|T10B|待办|—|—|—|
+|T10B|待审|render/camera.py；render/geometry.py；reviews/T10B/|专项 9/9；公共回归 36/36；1152 帧审计通过；17 秒小样已解码|示意放大已标注；等待人工视觉审核|
 |T11|待办|—|—|—|
 |T12|待办|—|—|—|
 |T13|待办|—|—|—|
