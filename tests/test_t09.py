@@ -18,7 +18,7 @@ class ExportTests(unittest.TestCase):
             self.assertEqual(len(rows),1152)
             self.assertGreater(rows[-1]['remaining_ref_s'],0)
             self.assertEqual(rows[-1]['t_s'],0)
-            self.assertEqual([rows[i]['shot'] for i in (191,192,479,480,815,816)],['S1','S2','S2','S3','S3','S4'])
+            self.assertEqual([rows[i]['shot'] for i in (143,144,287,288,575,576)],['S1','S2','S2','S3','S3','S4'])
             self.assertEqual(json.loads(index)['frames_sha256'],hashlib.sha256(raw).hexdigest())
             subprocess.run([sys.executable,'-B','tools/audit_frames.py','A','--root',str(root)],check=True,capture_output=True)
             export(load(),root=root)

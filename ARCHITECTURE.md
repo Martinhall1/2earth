@@ -1,7 +1,7 @@
 # 接口 v2｜实施规格
 
 ## A 环境与路径
-Python 3 标准库计算，Blender 4.3 后台运行渲染脚本，FFmpeg 7 编码。所有命令在仓库根运行。默认 config/film.json 取 fps=24、preview=[960,540]、final=[1920,1080]、seed=42、shot_seconds=[8,12,14,14,14,14,14]。时长可调。所有阶段读取同一配置。默认帧数仅作回归夹具。源文件 UTF-8。将参数、代码版本或文件摘要、质量档和帧数据计入缓存键。build/ 下不同档位分目录。以下模块及命令均待对应卡实现。
+Python 3 标准库计算，Blender 4.3 后台运行渲染脚本，FFmpeg 7 编码。所有命令在仓库根运行。默认 config/film.json 取 fps=24、preview=[960,540]、final=[1920,1080]、seed=42、shot_seconds=[6,6,12,24,14,14,14]。时长可调。所有阶段读取同一配置。默认帧数仅作回归夹具。源文件 UTF-8。将参数、代码版本或文件摘要、质量档和帧数据计入缓存键。build/ 下不同档位分目录。以下模块及命令均待对应卡实现。
 
 ## B 轨道与表面
 tools/timeline.py 统一提供 R、M、MU、D0、elapsed(d)、speed(d)。SI 制，右手系，质心原点。sim.orbit.sample(elapsed_s) 返回 d_m、v_rel_m_s、两体 bodies。A/B 中心分别 −d/2、+d/2 在 X 轴上，均绕 +Z，初相 0、π/2，周期 86400 s。速度 v 为相对速率，单体各 v/2。保留连续弧度，忽略未知扭矩，不能声称发生锁定。
@@ -35,7 +35,7 @@ blender -b -t 4 --python-exit-code 1 -P render/main.py -- --frames 0,48 --profil
 
 - 配置从 [默认样例](docs/film.example.json) 复制。所有分段边界用累计帧数，区间左闭右开。S4 至少 13 帧，S5/S6 至少 3 帧，其余至少 2 帧。帧版本仍为 2。
 - S1–S4 对应 approach，basis=approx。S5 对应 impact，S6 对应 rebound，S7 对应 remnant，后三段 basis=illustration。A/B 顺序保持到 S6 结束，S7 仅 C。零秒属于 S4。S5 起不显示球心距离。残体旋转参数属于示意。
-- build/index.json 为对象，键 version=2、stage、fps、frames_sha256、shots、meta。shots 如 {"S1":[0,192]}，只列已导出段。meta 是按帧号排列的数组，每项如 {"frame":0,"rate":123.0,"blur":true}，此处数值仅举例。rate 为物理秒/视频秒。frames_sha256 对 frames.jsonl 原始字节计算。导出 JSONL 要求按键排序、无空行、每行含 LF，禁止时间戳。A→B→C 追加时，历史行逐字节不变。
+- build/index.json 为对象，键 version=2、stage、fps、frames_sha256、shots、meta。shots 如 {"S1":[0,144]}，只列已导出段。meta 是按帧号排列的数组，每项如 {"frame":0,"rate":123.0,"blur":true}，此处数值仅举例。rate 为物理秒/视频秒。frames_sha256 对 frames.jsonl 原始字节计算。导出 JSONL 要求按键排序、无空行、每行含 LF，禁止时间戳。A→B→C 追加时，历史行逐字节不变。
 - 每个 PNG 同目录写同名 .json。字段 frame、profile、width、height、row_sha256、png_sha256、recipe_sha256。行摘要包含 LF。recipe 对配置、实际渲染源文件与素材的相对路径和内容、后端、采样、粒子开关及当前帧粒子内容做 SHA256，按路径排序。编码时逐帧重算并验证。若源代码改变导致缓存失效，先用代表帧确认，再按需重渲；不能改写旧摘要冒充命中。
 - T09、T16、T22 用下列命令验证。副本在导出下一阶段前保存。前缀检查适用于相同配置。改帧率时用 --config 指定新配置并重建全部阶段。
 
@@ -48,3 +48,9 @@ blender -b -t 4 --python-exit-code 1 -P render/main.py -- --frames 0,48 --profil
     python3 -B tools/audit_frames.py C --prefix build/B.jsonl
 
 失败定位：帧数与边界回查 clock；字段错误回查 schema 与组装；历史变化先比较配置与序列化，再查物理采样；图像缺帧回查 Blender 日志。禁止在下游补假帧或移动接触点。脚本验证接口和关键不变量，不能证明画面或材料模型正确。
+
+## G 章节提示与接触时钟
+
+edit/shots.json 的 anchors 每项为镜头内采样间隔占比及相对接触的物理秒。首镜含释放帧。默认前四镜 6、6、12、24 秒。最后一分钟前按剩余时间对数插值，之后线性分配至 −10 和 0。缩短镜头时若节点挤到同帧，保留切镜边界，不伪造时间。默认第 767、863、1151 帧分别为 −60、−10、0 秒。18 秒气雾窗口独立于慢放。旧缓存需重新导出。
+
+edit.cues.cues(rows,fps) 生成 index.meta[i].cue。null 表示无图注。chapter 含 text、source（章节起始帧），碰撞前附 km、km_s 快照。countdown 含 text、source、slow，用 ceil(−t_s) 生成分秒，接触帧隐藏。不得用 remaining_ref_s 或片长反推。慢放标识按实际 rate<1 判断，自定义时长下 slow 只表示末十秒强调区。T13 在编码阶段按原帧号合成，T25/T26 复用。变更配置后重新生成，禁止硬编码帧号。

@@ -7,6 +7,7 @@ from pathlib import Path
 import tempfile
 from config.load import load
 from edit.clock import samples
+from edit.cues import cues
 from edit.schema import validate
 from sim.contact import solve
 from sim.shape import at
@@ -39,6 +40,9 @@ def export(cfg, stage='A', root=Path('build')):
                 if shot not in shots: shots[shot]=[frame,frame+1]
                 else: shots[shot][1]=frame+1
                 metadata.append({k:entry[k] for k in ('frame','rate','blur')})
+        with temp_frames.open(encoding='utf-8') as stream:
+            for meta, cue in zip(metadata, cues(map(json.loads, stream), cfg['fps'])):
+                meta['cue'] = cue
         index={'version':2,'stage':stage,'fps':cfg['fps'],'frames_sha256':digest.hexdigest(),'shots':shots,'meta':metadata}
         with tempfile.NamedTemporaryFile('w',encoding='utf-8',dir=root,delete=False) as out:
             temp_index=Path(out.name)
