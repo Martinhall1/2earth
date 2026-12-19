@@ -72,8 +72,32 @@ def encode(start,end,output=None,root=ROOT):
     return output
 
 
-def main():
-    p=argparse.ArgumentParser();p.add_argument('--start',type=float,required=True);p.add_argument('--end',type=float,required=True);p.add_argument('--output',type=Path)
-    a=p.parse_args();encode(a.start,a.end,a.output)
+def stage_bounds(ctx, stage):
+    if stage != 'A':raise ValueError('unsupported preview stage')
+    cfg,lines,index,_=ctx
+    end=0
+    for name in ('S1','S2','S3','S4'):
+        span=index['shots'].get(name)
+        if not isinstance(span,list) or len(span)!=2 or not all(type(v) is int for v in span) or span[0]!=end or span[1]<=end:
+            raise ValueError('missing or noncontiguous A shot ranges')
+        end=span[1]
+    if end>len(lines):raise ValueError('stage exceeds exported frame data')
+    if index.get('stage')=='A' and end!=len(lines):raise ValueError('unassigned frames in pure A export')
+    return 0,end/cfg['fps']
+
+
+def main(argv=None):
+    p=argparse.ArgumentParser()
+    group=p.add_mutually_exclusive_group(required=True)
+    group.add_argument('--stage',choices=('A',));group.add_argument('--start',type=float)
+    p.add_argument('--end',type=float);p.add_argument('--output',type=Path)
+    a=p.parse_args(argv)
+    if a.stage:
+        if a.end is not None:p.error('--end is incompatible with --stage')
+        start,end=stage_bounds(context(),a.stage)
+    else:
+        if a.end is None:p.error('--end is required with --start')
+        start,end=a.start,a.end
+    encode(start,end,a.output)
 
 if __name__=='__main__':main()
