@@ -1,0 +1,16 @@
+{
+  "fps": 24,
+  "shots": [
+    ["release", "space", 5, "release", -2592000],
+    ["days", "space", 8, -604800, -3600],
+    ["tides", "wide", 12, -3600, -60],
+    ["sky", "ground", 15, -60, -10],
+    ["coast", "shore", 8, -10, -3],
+    ["clouds", "ground", 6, -3, -1],
+    ["gap", "space", 4, -1, -0.1],
+    ["touch", "close", 2, -0.1, 0],
+    ["impact", "space", 15, 0, 1200],
+    ["merge", "wide", 20, 1200, 14400],
+    ["remnant", "wide", 15, 14400, null]
+  ]
+}
