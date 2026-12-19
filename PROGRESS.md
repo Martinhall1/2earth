@@ -17,7 +17,7 @@
 |T11B|通过|render/surface.py；reviews/T11B/|素材 4/4；专项 5/5；公共回归 41/41；12 帧及对比已查看|无云地表视觉复审通过，47 海岸清楚、215 高光收敛。T12 检查近黑背景下 863 左球边缘与间隙，切镜待复评|
 |T12|通过|render/look.py；reviews/T12/；build/T12/|专项2/2；公共43/43；A1152；缓存9/9、像素11/11；147.886s/9帧|独立验收 gpt-6.3-astra high 复审通过；main调用越界已修复；证据 build/T12/revision1/；动态与机位复评留T13/T14|
 |T13|通过|delivery/preview.py；render/overlay.py；reviews/T13/；build/T13/decoded/|专项4/4；公共47/47；A1152；96/96解码与24fps/4s验真；缓存104|独立 gpt-6.3-astra high 正式通过；原速浮点跳变修复复核通过；噪点/暗缝/旋向视觉限制留T14；证据 build/T13/|
-|T14|进行中|reviews/T14/approach.mp4；contact_sheet.jpg；README.md；build/T14/|专项4/4；公共51/51；A1152；1152帧/24fps/48s全解码；缓存1152；末96源图/文字一致|自测及1×播放完成，正式独立验收待返回；9切点与末288帧已查看；噪点/暗缝及3项方向建议见README|
+|T14|待审|reviews/T14/approach.mp4；contact_sheet.jpg；README.md；build/T14/|专项4/4；公共51/51；A1152；1152帧24fps/48s全解码；缓存1152；尾96源图/文字一致|独立 gpt-6.3-astra high 正式通过（样片d94030c）；待用户方向审核；噪点/暗缝/旋向限制与越肩/分离感/末段节奏见README|
 |T15|待办|—|—|—|
 |T16|待办|—|—|—|
 |T17|待办|—|—|—|

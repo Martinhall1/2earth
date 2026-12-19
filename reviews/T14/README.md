@@ -1,6 +1,6 @@
 # T14 A阶段48秒样片
 
-状态：自测完成，代码与样片提交供正式独立验收；当前尚未标待审。基线为已推送的T13 `660738cb0043b1477fc5eb155ab6a7ca8c9aee8d`。不进入T15。
+状态：正式独立验收通过，待用户审核A批次方向。基线为已推送的T13 `660738cb0043b1477fc5eb155ab6a7ca8c9aee8d`。不进入T15。
 
 ## 实现与输入
 
@@ -72,4 +72,12 @@ python3 -B tools/verify_preview.py T14
 
 证据索引：special.log、regression.log、check.log、audit-final.log、verify.log、ffprobe.json、final-validation.log、cache-manifest.json、tail-before/after.json与.log、countdown.json、source-manifest-frozen.json、cuts/、last12/、playback-full.log/.status。预期mock编码失败会在公共日志尾部打印FAIL，最终51项测试均为OK。中断期间原后台继续完成，恢复后没有重复渲染、降标准或越过T15。
 
-正式独立验收模型及结论待reviewer返回后补充；通过后才将T14标待审，集中交用户方向审核。
+正式独立验收已通过，T14标待审，集中交用户方向审核。
+
+## 正式独立验收结论
+
+独立模型 gpt-6.3-astra high（Astra）正式通过。本次审查基线为已推送样片提交 `d94030cdafa8e9ce184d862a6c9d918c5323cefc`；依据提交的专项4/4、公共51/51、A1152审计、1152原件当前配方验证、1152帧/24fps/48秒视频验真与完整解码、T13尾96源图和文字一致性、切点及末12秒证据，允许进入用户方向审核。执行者已完成全片实际播放，播放设备丢帧与文件完整解码的区别另有记录。
+
+非阻塞风险继续保留：暗部/云层低采样噪点、接触阴影黑缝、慢镜头旋向肉眼分辨能力有限；越肩前景偏窄、862→863有分离观感、最后12秒节奏偏缓，仍需用户集中判断。独立技术通过不代表人工认可这些审美方向，也不代表真实天体碰撞数值模型得到验证。
+
+T14状态为待审，等待用户认可该样片版本后再进入下一批；没有执行T15。
