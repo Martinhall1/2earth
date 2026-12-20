@@ -1,5 +1,7 @@
 # T14B 低成本试拍
 
+**已退回**。4928e7c 的视频只有背景和时间标签，未通过视觉验收。以下为原执行记录，不能作为通过证据。
+
 模型：gpt-5.6-luna low（按 T14B 低成本会话要求）。
 
 复现：`python3 -m render.story_preview && python3 -m delivery.story_preview`。
